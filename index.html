@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Transportation & Commission Agent Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/FleetRTD/" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Real-time Fleet & Commission Engine · MongoDB + Firebase
+        </div>
+        <h1 class="hero-title">
+          Smart <span>Transportation</span> & <span>Commission</span> Console
+        </h1>
+        <p class="hero-subtitle">
+          Final-year level project with Firebase Authentication, MongoDB,
+          real-time dashboards, and commission analytics.
+        </p>
+
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Live Vehicles</div>
+            <div class="metric-value" id="metricVehicles">–</div>
+            <div class="metric-chip">Realtime availability</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Active Requests</div>
+            <div class="metric-value" id="metricRequests">–</div>
+            <div class="metric-chip">Pending · Assigned · Completed</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Commission Earned</div>
+            <div class="metric-value" id="metricCommission">₹0</div>
+            <div class="metric-chip">MongoDB aggregation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="auth">
+          <span class="dot"></span>Auth · Login & Register
+        </button>
+        <button class="tab-btn" data-tab="dash">
+          <span class="dot"></span>Dashboards · Live Data
+        </button>
+      </div>
+      <div class="divider"></div>
+
+      <!-- AUTH SECTION -->
+      <div id="auth-section" class="auth-container active">
+        <div class="auth-layout">
+          <div class="auth-card">
+            <div class="section-title">Welcome back</div>
+            <div class="section-subtitle">
+              Login with Firebase Authentication to access your live dashboard.
+            </div>
+
+            <form id="login-form">
+              <div class="field-group">
+                <label class="field-label">Email</label>
+                <input type="email" class="input" id="login-email" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Password</label>
+                <input type="password" class="input" id="login-password" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Login as</label>
+                <select id="login-role" required>
+                  <option value="vehicleOwner">Vehicle Owner</option>
+                  <option value="party">Party (Customer)</option>
+                  <option value="admin">Admin (Commission Agent)</option>
+                </select>
+              </div>
+              <div class="status-bar">
+                <span class="badge-sub">Protected Node.js APIs · JWT (Firebase)</span>
+                <button type="submit" class="btn btn-primary">Login</button>
+              </div>
+            </form>
+            <div id="login-message"></div>
+          </div>
+
+          <div class="auth-card">
+            <div class="section-title">Create an account</div>
+            <div class="section-subtitle">
+              Register Vehicle Owner, Party, or Admin using Firebase.
+            </div>
+
+            <form id="register-form">
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Full Name</label>
+                  <input type="text" class="input" id="register-name" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Role</label>
+                  <select id="register-role" required>
+                    <option value="vehicleOwner">Vehicle Owner</option>
+                    <option value="party">Party (Customer)</option>
+                    <option value="admin">Admin (Commission Agent)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Email</label>
+                <input type="email" class="input" id="register-email" required />
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Password</label>
+                  <input type="password" class="input" id="register-password" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Confirm Password</label>
+                  <input type="password" class="input" id="register-password-confirm" required />
+                </div>
+              </div>
+              <div class="status-bar">
+                <span class="helper-text">
+                  Roles stored in Realtime Database to control UI.
+                </span>
+                <button type="submit" class="btn btn-ghost">Create account</button>
+              </div>
+            </form>
+            <div id="register-message"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD SECTION -->
+      <div id="dash-section" class="dashboard-container">
+        <div class="dash-header">
+          <div>
+            <div class="dash-title">Role-specific dashboard</div>
+            <div class="badge-sub">
+              Vehicles, party requests, assignments, and commission analytics.
+            </div>
+          </div>
+          <div>
+            <span id="current-role-pill" class="pill-mini hidden"></span>
+            <button id="logout-btn" class="btn btn-ghost hidden">Logout</button>
+          </div>
+        </div>
+
+        <!-- VEHICLE OWNER DASH -->
+        <div id="vehicleOwner-dashboard" class="grid-2 hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <span>Register / Update Vehicle</span>
+              <span class="badge-role">Vehicle Owner</span>
+            </div>
+            <div class="panel-sub">
+              Vehicle data saved into MongoDB and mirrored to Realtime DB.
+            </div>
+            <form id="vehicle-form">
+              <div class="field-group">
+                <label class="field-label">Vehicle Number</label>
+                <input type="text" class="input" id="vehicle-number" required />
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Vehicle Type</label>
+                  <select id="vehicle-type" required>
+                    <option value="Truck">Truck</option>
+                    <option value="Trailer">Trailer</option>
+                    <option value="Container">Container</option>
+                    <option value="Tanker">Tanker</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Capacity (Tons)</label>
+                  <input type="number" class="input" id="vehicle-capacity" required />
+                </div>
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Availability</label>
+                  <select id="vehicle-availability" required>
+                    <option value="Available">Available</option>
+                    <option value="Not Available">Not Available</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Preferred Product Type</label>
+                  <input type="text" class="input" id="vehicle-productType" />
+                </div>
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">From Location</label>
+                  <input type="text" class="input" id="vehicle-from" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">To Location</label>
+                  <input type="text" class="input" id="vehicle-to" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:8px;">
+                Save Vehicle
+              </button>
+            </form>
+            <div id="vehicle-message"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>Assigned Trips & Pending Payments</span>
+              <span class="tag available">Realtime</span>
+            </div>
+            <table class="table" id="vehicle-trips-table">
+              <thead>
+                <tr>
+                  <th>Party</th>
+                  <th>Route</th>
+                  <th>Product</th>
+                  <th>Status</th>
+                  <th>Pending</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PARTY DASH -->
+        <div id="party-dashboard" class="grid-2 hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <span>New Transportation Request</span>
+              <span class="badge-role">Party</span>
+            </div>
+            <form id="party-request-form">
+              <div class="field-group">
+                <label class="field-label">Product Name</label>
+                <input type="text" class="input" id="product-name" required />
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Product Type</label>
+                  <input type="text" class="input" id="product-type" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Weight (Tons)</label>
+                  <input type="number" class="input" id="product-weight" required />
+                </div>
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">From Location</label>
+                  <input type="text" class="input" id="request-from" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">To Location</label>
+                  <input type="text" class="input" id="request-to" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Freight Amount (₹)</label>
+                <input type="number" class="input" id="freight-amount" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:8px;">
+                Submit Request
+              </button>
+            </form>
+            <div id="party-message"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>My Requests & Payment Status</span>
+              <span class="tag status-pending">Live</span>
+            </div>
+            <table class="table" id="party-requests-table">
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>Route</th>
+                  <th>Status</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN DASH -->
+        <div id="admin-dashboard" class="grid-2 hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <span>Unassigned Party Requests</span>
+              <span class="badge-role">Admin</span>
+            </div>
+            <table class="table" id="admin-party-table">
+              <thead>
+                <tr>
+                  <th>Party</th>
+                  <th>Product / Wt</th>
+                  <th>Route</th>
+                  <th>Freight</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span>Available Vehicles & Commission</span>
+              <span class="tag available">Live</span>
+            </div>
+            <form id="assignment-form">
+              <div class="field-group">
+                <label class="field-label">Select Request</label>
+                <select id="assignment-request-select" required>
+                  <option value="">Select pending request</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Select Vehicle</label>
+                <select id="assignment-vehicle-select" required>
+                  <option value="">Select available vehicle</option>
+                </select>
+              </div>
+              <div class="inline-row">
+                <div class="field-group">
+                  <label class="field-label">Commission (%)</label>
+                  <input type="number" class="input" id="commission-percent" value="10" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Owner Payable (auto)</label>
+                  <input type="text" class="input" id="owner-payable" readonly />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:8px;">
+                Assign Vehicle
+              </button>
+            </form>
+            <div id="admin-message"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="global-message" class="helper-text"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
+
